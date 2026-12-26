@@ -1,26 +1,54 @@
-# Doc Verification AI
+<p align="center">
+  <img src="assets/doc-verification-banner.svg" alt="Doc Verification AI — Automated OCR &amp; Credential Verification" width="100%" />
+</p>
 
-A Streamlit-powered demo and toolkit for extracting fields from identity or credential documents and running verification checks (OCR, model-assisted extraction, heuristic and model-based verification). Designed for developers experimenting with document extraction/verification flows or building prototype proof-of-concepts.
+<p align="center">
+  <strong>A Streamlit-powered toolkit for extracting, normalizing, and verifying identity &amp; credential documents.</strong><br/>
+  OCR &amp; PDF parsing · Model-assisted JSON extraction · Rule-based scoring · Human-friendly review UI.
+</p>
 
-[Repository](/DocVerificationAI/Doc_Verification_AI)
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/UI-Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit" />
+  <img src="https://img.shields.io/badge/PDF-PyMuPDF%20%2B%20OCR-10B981?style=flat-square" alt="PyMuPDF & OCR" />
+  <img src="https://img.shields.io/badge/AI-Gemini%20Fallback%20(Optional)-38BDF8?style=flat-square" alt="Gemini Optional" />
+  <img src="https://img.shields.io/badge/Tests-pytest-FBBF24?style=flat-square&logo=pytest&logoColor=0B1220" alt="pytest" />
+</p>
 
 ---
 
-## Highlights
+## ✨ Highlights
 
-- Single-file Streamlit app (app.py) that orchestrates upload, extraction, verification, and result display.
-- Modular processing in `modules/`:
-  - `modules/extractor.py` — model + rule-based field extraction and JSON matching
-  - `modules/ocr.py` — OCR and image/PDF helpers
-  - `modules/verifier.py` — verification logic, scoring, and case handling
-- Includes sample/demo cases in `data/demo_cases.json` and basic tests (test_*.py).
-- No mandatory paid cloud services — optional integrations with Google GenAI or other OCR backends can be enabled with credentials.
+- **📄 End-to-End Document Pipeline** — upload PDFs or images, extract fields (name, DOB, ID numbers, marks, scores, organization), normalize formats, and generate clear verification scores.
+- **🧩 Modular Processing Architecture** — clean separation between OCR/PDF helpers, multi-model extraction, and verification scoring.
+- **🤖 Optional Cloud AI with Local Fallback** — supports Google GenAI (Gemini) multi-model fallback when API keys are supplied, while remaining runnable with local OCR and heuristics without mandatory paid cloud services.
+- **🔎 Per-Field Diagnostics & Review UI** — displays match scores, verification reasons, and field-level diagnostics inside an interactive Streamlit dashboard.
+- **🧪 Demo Cases & Automated Tests** — includes sample records (`data/demo_cases.json`) and unit tests covering extraction, date/year checks, database persistence, review flow, and verification logic.
 
 ---
 
-## Quick start
+## 🏗️ Verification Pipeline
 
-1. Clone and install:
+```mermaid
+flowchart LR
+    U["PDF / Image Upload<br/>app.py (Streamlit)"] --> O["OCR &amp; PDF Parsing<br/>modules/ocr.py"]
+    O --> E["Field Extraction<br/>modules/extractor.py"]
+    E --> V["Rule &amp; Model Verification<br/>modules/verifier.py"]
+    V --> DB[("Persistence<br/>database.py")]
+    V --> UI["Score &amp; Field Diagnostics<br/>Review UI"]
+```
+
+| Module | Responsibility |
+| :--- | :--- |
+| **`app.py`** | Streamlit UI, file uploads, demo case loader, and review dashboard |
+| **`modules/ocr.py`** | PDF text extraction (PyMuPDF) and image/OCR preprocessing helpers |
+| **`modules/extractor.py`** | Multi-model fallback extraction, JSON matching, and field normalization |
+| **`modules/verifier.py`** | Verification rules, scoring, date/year checks, and case diagnostics |
+| **`database.py`** | Lightweight persistence helpers for saving verified cases |
+
+---
+
+## 🚀 Quick Start
 
 ```bash
 git clone https://github.com/DocVerificationAI/Doc_Verification_AI.git
@@ -29,100 +57,63 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-2. Run the app locally:
+Run the Streamlit app:
 
 ```bash
 python -m streamlit run app.py
 ```
 
-3. Open the URL Streamlit prints (usually http://localhost:8501) and upload a PDF/image to try the demo cases.
+Open **`http://localhost:8501`** and upload a PDF or image to test the verification flow.
 
-Notes:
-- Put any API keys or credentials in a `.env` file (app loads dotenv). If you don't provide keys the app will still run using local OCR and heuristics where available.
-- For best PDF extraction install PyMuPDF (already listed in requirements) and ensure the system can open/parse the files.
+### Optional Configuration (`.env`)
 
----
+The app loads `.env` automatically. API keys are optional — local OCR and heuristics run even without cloud credentials:
 
-## What the app does
-
-1. Accepts uploaded documents (PDF / images).
-2. Runs OCR and/or model extraction to locate fields of interest (name, DOB, IDs, scores, marks, organization, etc.).
-3. Normalizes and validates fields (date formats, numeric normalization, basic checks).
-4. Produces a verification result with a score, reasons, and per-field diagnostics.
-5. Saves the case (optional) and displays a human-friendly review UI.
-
----
-
-## Architecture (short)
-
-```
-app.py            # Streamlit UI + orchestration
-modules/          # Core processing
-  extractor.py    # Extraction logic (multi-model fallback + JSON matching)
-  ocr.py          # Image/PDF handling & OCR helpers
-  verifier.py     # Verification pipeline and scoring
-data/             # Example demo cases
-database.py       # Lightweight persistence helpers
-```
-
-app.py ties the pieces together: it loads demo cases, captures file uploads, calls extractor/ocr and verifier, and renders the results in Streamlit pages.
-
----
-
-## Configuration
-
-- .env: Place API keys for optional services (e.g. Google GenAI) here. The code checks for these and will fall back to local methods if not available.
-- requirements.txt: primary Python dependencies
-
-Recommended env vars (example):
-```
-GOOGLE_API_KEY=your_key_here
-OTHER_OCR_KEY=...
+```env
+GOOGLE_API_KEY=your_gemini_api_key
 ```
 
 ---
 
-## Development
+## 🧪 Testing
 
-- Run tests: `pytest`
-- Add a new extraction model: update `modules/extractor.py` list of models and add dispatch logic (search for the GEMINI / model list in that file).
-- Add or tune verification rules in `modules/verifier.py` (case-handling live in verifier and saved demo cases in `data/demo_cases.json`).
+Run the test suite with `pytest`:
+
+```bash
+pytest
+```
+
+Included tests:
+- `test_extractor.py` — field extraction & JSON matching
+- `test_verifier.py` — verification logic & scoring
+- `test_date_year_verification.py` — date/year normalization & checks
+- `test_database.py` — database persistence helpers
+- `test_review_flow.py` — end-to-end review workflow
+- `test_gemini.py` — optional Gemini integration checks
 
 ---
 
-## Examples / CLI snippets
+## 📁 Project Structure
 
-Extract text from a PDF using app's internals (example, not a provided CLI):
-
-```py
-# (pseudo) use modules.extractor and modules.ocr to parse a PDF
-from modules import extractor, ocr
-text = ocr.extract_pdf_text(open('example.pdf','rb').read())
-fields = extractor.extract_fields(text)
+```text
+Doc_Verification_AI/
+├── assets/
+│   └── doc-verification-banner.svg   # Custom vector hero banner
+├── data/
+│   └── demo_cases.json               # Sample demo verification cases
+├── modules/
+│   ├── ocr.py                        # Image / PDF parsing & OCR helpers
+│   ├── extractor.py                  # Multi-model & rule-based extraction
+│   └── verifier.py                   # Verification pipeline & scoring
+├── app.py                            # Streamlit UI & orchestration
+├── database.py                       # Lightweight persistence helpers
+├── requirements.txt                  # Python dependencies
+├── test_*.py                         # pytest verification test suite
+└── README.md
 ```
 
 ---
 
-## Troubleshooting
-
-- If Streamlit fails to open files, check that `pymupdf` (PyMuPDF) is installed and your Python environment has permissions to read the file.
-- If extracted values look garbled on scanned documents, try higher-resolution scans or enable model extraction backends in `.env`.
-
----
-
-## Contributing
-
-Contributions are welcome. Suggestions:
-- Add unit tests for new rules under `test_*.py`.
-- Add more demo cases to `data/demo_cases.json`.
-- Make extraction/verification configurable via a YAML/JSON config file.
-
----
-
-## License
-
-Add a license file if you intend to open-source formally. (No license file is included in this repo.)
-
----
-
-If you'd like, I can open a PR that replaces README.md with this improved content or tweak any section further (more examples, badges, or a short GIF for the UI).
+<p align="center">
+  Part of the <strong>DocVerificationAI</strong> organization
+</p>
